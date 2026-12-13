@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fútbol y Refrescos ⚽</title>
+<style>
+:root{
+  --bg:radial-gradient(circle at top,#dcfce7 0%,#f0fdf4 55%,#e2e8f0 100%);
+  --card:rgba(255,255,255,.94);
+  --txt:#0f172a;--sub:#64748b;--bdr:#e2e8f0;--soft:#f8fafc;
+  --acc:#16a34a;--acc2:#15803d;--ban:#eff6ff;--bant:#1d4ed8;--ring:rgba(22,163,74,.22)
+}
+body.dark{
+  --bg:radial-gradient(circle at top,#064e3b 0%,#0f172a 65%,#020617 100%);
+  --card:rgba(30,41,59,.95);
+  --txt:#f8fafc;--sub:#94a3b8;--bdr:#334155;--soft:#0f172a;
+  --acc:#22c55e;--acc2:#16a34a;--ban:#172554;--bant:#93c5fd;--ring:rgba(34,197,94,.25)
+}
+body.pitch{
+  --bg:linear-gradient(160deg,#14532d 0%,#166534 50%,#0f172a 100%);
+  --card:rgba(248,250,252,.96);
+  --txt:#0f172a;--sub:#475569;--bdr:#cbd5e1;--soft:#f1f5f9;
+  --acc:#15803d;--acc2:#166534;--ban:#fef9c3;--bant:#854d0e;--ring:rgba(21,128,61,.25)
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:var(--bg);color:var(--txt);display:grid;place-items:center;padding:18px;transition:background .3s,color .25s;overflow-x:hidden}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.card{background:var(--card);backdrop-filter:blur(10px);width:100%;max-width:460px;border-radius:26px;padding:28px 24px;border:1px solid var(--bdr);box-shadow:0 22px 50px rgba(2,6,23,.14);text-align:center;animation:pop .28s ease;overflow:hidden}
+.card.wide{max-width:880px;text-align:left}
+.top-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{display:inline-flex;align-items:center;gap:5px;background:var(--ring);color:var(--acc2);font-size:.74rem;font-weight:800;letter-spacing:.4px;padding:5px 11px;border-radius:999px;text-transform:uppercase}
+body.dark .tag{color:#86efac}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.25)}
+h1{font-size:1.58rem;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.sub{color:var(--sub);font-size:.92rem;margin-bottom:18px;line-height:1.4}
+input,select{width:100%;padding:13px 15px;border:2px solid var(--bdr);background:var(--soft);color:var(--txt);border-radius:14px;font-size:.96rem;outline:none;margin-bottom:12px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 4px var(--ring)}
+button{width:100%;padding:13px 16px;border:0;border-radius:14px;font-size:.96rem;font-weight:700;cursor:pointer;transition:.18s}
+button:hover{filter:brightness(1.03)}
+button:active{transform:scale(.98)}
+.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 10px 20px var(--ring)}
+.choice-arena{display:flex;flex-direction:column;align-items:center;gap:12px;margin:18px 0 8px;min-height:130px;justify-content:center}
+.btn-claro{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;box-shadow:0 12px 24px rgba(22,163,74,.3);transform-origin:center;transition:all .24s cubic-bezier(.34,1.56,.64,1)}
+.btn-niloco{width:auto;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;transform-origin:center;transition:all .22s ease}
+body.dark .btn-niloco{background:#450a0a;color:#fecaca;border-color:#7f1d1d}
+.wa{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#25D366,#16a34a);color:#fff;text-decoration:none;padding:14px;border-radius:14px;font-weight:800;margin-top:10px;box-shadow:0 10px 20px rgba(37,211,102,.25)}
+.mini{width:auto;padding:7px 11px;font-size:.78rem;border-radius:10px;background:var(--soft);color:var(--txt);border:1px solid var(--bdr)}
+.banner{background:var(--ban);border:2px dashed #60a5fa;border-radius:18px;padding:15px;margin:14px 0}
+.banner h2{color:var(--bant);font-size:1.14rem;font-weight:800}
+.pm{background:var(--soft);border:1px solid var(--bdr);border-radius:18px;padding:6px 15px;text-align:left}
+.pm div.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bdr)}
+.pm div.row:last-child{border:0}
+.lbl{font-size:.75rem;color:var(--sub)}
+.val{font-weight:800;font-size:.96rem}
+.hidden{display:none!important}
+.float{position:fixed;bottom:14px;right:14px;display:flex;gap:6px;flex-wrap:wrap;z-index:40}
+.pill{width:auto;padding:7px 12px;border-radius:999px;font-size:.76rem;background:var(--card);color:var(--txt);border:1px solid var(--bdr);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:14px 0}
+.box{background:var(--soft);border:1px solid var(--bdr);border-radius:15px;padding:11px 13px}
+.box span{display:block;font-size:.74rem;color:var(--sub)}
+.box strong{font-size:1.22rem;font-weight:800}
+.bar-bg{height:11px;background:var(--bdr);border-radius:999px;overflow:hidden;margin-top:7px}
+.bar-fill{height:100%;background:linear-gradient(90deg,#16a34a,#22c55e,#eab308);width:0;transition:width .4s ease}
+.bar-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.bar-row input,.bar-row select{margin:0;flex:1;min-width:150px;padding:9px 12px}
+.fbtn{width:auto;padding:8px 11px;font-size:.79rem;background:var(--soft);color:var(--txt);border:1px solid var(--bdr);border-radius:10px}
+.fbtn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+ul.list{list-style:none;max-height:360px;overflow:auto;margin-top:8px;padding-right:2px}
+li.item{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:11px 14px;background:var(--soft);border:1px solid var(--bdr);border-radius:15px;margin-bottom:8px;border-left:5px solid #cbd5e1;animation:pop .2s ease}
+li.item.ok{border-left-color:#16a34a}
+.badge{display:inline-block;background:var(--bdr);padding:2px 8px;border-radius:8px;font-size:.72rem;font-weight:700;margin-left:6px;cursor:pointer}
+.acts{display:flex;gap:5px;flex-wrap:wrap}
+.sbtn{width:auto;padding:6px 10px;font-size:.76rem;border-radius:9px}
+.teams{background:var(--soft);border:2px solid var(--acc);border-radius:18px;padding:14px;margin-bottom:12px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:560px){.tgrid{grid-template-columns:1fr}}
+.tcol{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:11px}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 20px;border-radius:12px;font-size:.86rem;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:99;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="toast" class="toast">Listo</div>
+
+<div id="v-form" class="card">
+  <div class="top-row"><span class="tag">⚽ Partido en mi casa</span></div>
+  <h1>¿Vas a jugar fútbol?</h1>
+  <p class="sub">Pon tu nombre para anotarte en la convocatoria de hoy</p>
+  <form id="f-reg">
+    <input id="inp-name" type="text" minlength="2" maxlength="40" placeholder="Tu nombre o apodo..." required autocomplete="off">
+    <button class="pri" type="submit">⚽ Confirmar que voy</button>
+  </form>
+  <div style="margin-top:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+    <button class="mini" type="button" onclick="toggleQR()">📱 Código QR</button>
+    <button class="mini" type="button" onclick="copyInvite()">🔗 Copiar link</button>
+  </div>
+  <div id="qr-wrap" class="hidden" style="margin-top:12px">
+    <img id="qr-img" width="144" height="144" alt="QR" style="background:#fff;padding:8px;border-radius:14px;border:1px solid var(--bdr)">
+  </div>
+</div>
+
+<div id="v-ask" class="card hidden">
+  <div class="top-row"><span class="tag">🥤 Pregunta importante</span></div>
+  <h1>¿Aceptas colaborar para el refresco?</h1>
+  <p id="ask-hint" class="sub">Sin refresco no hay recuperación después de correr ⚽</p>
+  <div class="choice-arena">
+    <button id="btn-claro" class="btn-claro" type="button" onclick="acceptDrink()">Claro</button>
+    <button id="btn-niloco" class="btn-niloco" type="button" onclick="rejectDrink()">Ni loco</button>
+  </div>
+</div>
+
+<div id="v-pay" class="card hidden">
+  <div class="top-row"><span class="tag">✅ Convocado al partido</span></div>
+  <h1>¡Listo, <span id="d-name"></span>!</h1>
+  <div class="banner">
+    <h2>🥤 Paca para los refrescos: 1$ por persona</h2>
+  </div>
+  <div class="pm">
+    <div class="row">
+      <div><div class="lbl">Banco</div><div id="pm-bank" class="val"></div></div>
+      <button class="mini" type="button" onclick="copyAll()">Copiar todo</button>
+    </div>
+    <div class="row">
+      <div><div class="lbl">Teléfono</div><div id="pm-tel" class="val"></div></div>
+      <button class="mini" type="button" onclick="copyEl('pm-tel')">Copiar</button>
+    </div>
+    <div class="row">
+      <div><div class="lbl">Cédula</div><div id="pm-ci" class="val"></div></div>
+      <button class="mini" type="button" onclick="copyEl('pm-ci')">Copiar</button>
+    </div>
+  </div>
+  <input id="inp-ref" type="text" maxlength="10" placeholder="Últimos dígitos de referencia (opcional)" oninput="onRef()" style="margin-top:12px">
+  <div id="ref-cnt" class="lbl" style="text-align:right;margin-top:-8px;margin-bottom:8px">0/10</div>
+  <a id="wa-link" class="wa" href="#" target="_blank" onclick="markSent()">📲 Mandar referencia por WhatsApp</a>
+  <div id="wa-sent" class="lbl hidden" style="color:#16a34a;font-weight:700;margin-top:6px">✓ Enlace de WhatsApp abierto</div>
+  <button class="mini" type="button" onclick="resetReg()" style="margin-top:12px">Anotar a otro jugador</button>
+</div>
+
+<div id="v-adm" class="card wide hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <div class="top-row" style="margin:0">
+      <h1 style="margin:0">🖥️ Monitor en Vivo</h1>
+      <span class="tag"><span class="live-dot"></span><span id="mode-lbl">Local</span></span>
+    </div>
+    <div class="acts">
+      <button class="mini" type="button" style="background:#dcfce7;color:#166534" onclick="makeTeams()">🎲 Equipos</button>
+      <button class="mini" type="button" onclick="addManual()">+ Manual</button>
+      <button class="mini" type="button" onclick="setGoal()">🎯 Meta</button>
+      <button class="mini" type="button" onclick="markAll(true)">✓ Todos pagaron</button>
+      <button class="mini" type="button" onclick="copyDebtors()">⏳ Deben</button>
+      <button class="mini" type="button" onclick="copyPaid()">✅ Pagaron</button>
+      <button class="mini" type="button" onclick="copySum()">📋 Resumen</button>
+      <button class="mini" type="button" onclick="exportCSV()">📊 CSV</button>
+      <button class="mini" type="button" onclick="exportJSON()">💾 JSON</button>
+      <button class="mini" type="button" onclick="copyAdminLink()">🔑 Link Admin</button>
+      <button class="mini" type="button" onclick="exitAdm()">Vista Jugador</button>
+      <button class="mini" type="button" onclick="lockAdm()">🔒 Salir</button>
+      <button class="mini" type="button" style="background:#fecaca;color:#991b1b" onclick="wipeAll()">🗑️ Vaciar</button>
+    </div>
+  </div>
+
+  <div id="teams-box" class="teams hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div><strong>⚽ Equipos</strong> <span id="parity-badge" class="badge"></span></div>
+      <div class="acts">
+        <button class="mini" type="button" onclick="makeTeams()">🔀 Mezclar</button>
+        <button class="mini" type="button" onclick="copyTeams()">Copiar</button>
+        <button class="mini" type="button" onclick="teamsBox.classList.add('hidden')">✕</button>
+      </div>
+    </div>
+    <div class="tgrid">
+      <div class="tcol"><strong style="color:#16a34a">🟢 Equipo A</strong><ul id="ta" style="padding-left:18px;margin-top:6px;font-size:.9rem"></ul></div>
+      <div class="tcol"><strong style="color:#2563eb">🔵 Equipo B</strong><ul id="tb" style="padding-left:18px;margin-top:6px;font-size:.9rem"></ul></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="box"><span>Jugadores</span><strong id="s-tot">0</strong></div>
+    <div class="box"><span>Pagaron</span><strong id="s-paid" style="color:#16a34a">$0</strong></div>
+    <div class="box"><span>Falta cobrar</span><strong id="s-pend" style="color:#ea580c">$0</strong></div>
+    <div class="box"><span>% Pagado</span><strong id="s-pct">0%</strong></div>
+    <div class="box"><span>Pacas aprox.</span><strong id="s-packs">0</strong></div>
+    <div class="box"><span>Meta</span><strong id="s-goal">$15</strong></div>
+  </div>
+
+  <div class="box" style="margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;font-size:.8rem">
+      <span id="p-lbl">0%</span>
+      <span id="upd-lbl" class="lbl">Sin cambios</span>
+      <strong id="p-amt">$0 / $15</strong>
+    </div>
+    <div class="bar-bg"><div id="p-fill" class="bar-fill"></div></div>
+  </div>
+
+  <div class="bar-row">
+    <input id="inp-q" type="text" placeholder="Buscar nombre, referencia o nota (/)..." oninput="render()">
+    <select id="sel-sort" onchange="render()">
+      <option value="new">Orden: Recientes</option>
+      <option value="az">Orden: A - Z</option>
+      <option value="pend">Orden: Pendientes primero</option>
+    </select>
+    <div class="acts">
+      <button class="fbtn on" type="button" onclick="setF('all',this)">Todos</button>
+      <button class="fbtn" type="button" onclick="setF('pend',this)">Deben $1</button>
+      <button class="fbtn" type="button" onclick="setF('paid',this)">Pagados</button>
+    </div>
+  </div>
+
+  <ul id="g-list" class="list"></ul>
+</div>
+
+<div class="float">
+  <button class="pill" type="button" onclick="cycleTheme()">🎨 Tema</button>
+  <button id="adm-pill" class="pill" type="button" onclick="openAdm()">🔒 Monitor</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push, onValue, update, remove, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const CFG = {
+  KEY: "1234",
+  BANK: "Banco Venezolano de Crédito",
+  TEL: "04124300798",
+  CI: "34740268",
+  WA: "584124300798",
+  PRICE: 1,
+  PACK_PRICE: 12
+};
+
+const fbCfg = {
+  apiKey: "TU_API_KEY",
+  authDomain: "TU_PROYECTO.firebaseapp.com",
+  databaseURL: "https://TU_PROYECTO-default-rtdb.firebaseio.com",
+  projectId: "TU_PROYECTO",
+  storageBucket: "TU_PROYECTO.appspot.com",
+  messagingSenderId: "000000000000",
+  appId: "1:000000000000:web:000000000000"
+};
+
+const $ = id => document.getElementById(id);
+const localMode = fbCfg.apiKey === "TU_API_KEY";
+const db = localMode ? null : getDatabase(initializeApp(fbCfg));
+const teamsBox = $("teams-box");
+const themes = ["", "dark", "pitch"];
+
+$("pm-bank").textContent = CFG.BANK;
+$("pm-tel").textContent = CFG.TEL;
+$("pm-ci").textContent = CFG.CI;
+$("mode-lbl").textContent = localMode ? "Local" : "Firebase Live";
+
+let guests = [], filter = "all", goal = +localStorage.getItem("goal") || 15, prevLen = -1, me = null, pendingGuest = null, noClicks = 0, teamsTxt = "", bound = false;
+
+const frasesNo = [
+  "Ni loco",
+  "¿Seguro? Es solo 1$",
+  "Piénsalo bien...",
+  "Vas a tener sed",
+  "No te hagas el loco",
+  "Ya casi no se ve el botón",
+  "¿En serio?"
+];
+
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove("show"),2100); }
+function cleanName(s){ return s.trim().replace(/\s+/g," ").replace(/\b\w/g,c=>c.toUpperCase()); }
+function readLocal(){ return JSON.parse(localStorage.getItem("g_local")||"[]"); }
+function writeLocal(arr){ localStorage.setItem("g_local",JSON.stringify(arr)); sync(arr); }
+
+function applyTheme(t){
+  document.body.classList.remove("dark","pitch");
+  if(t) document.body.classList.add(t);
+  localStorage.setItem("theme",t);
+}
+applyTheme(localStorage.getItem("theme")||"");
+window.cycleTheme = ()=>{ const cur=localStorage.getItem("theme")||""; const nxt=themes[(themes.indexOf(cur)+1)%themes.length]; applyTheme(nxt); toast(`Tema: ${nxt||"claro"}`); };
+
+window.toggleQR = ()=>{
+  const w=$("qr-wrap"); w.classList.toggle("hidden");
+  if(!w.classList.contains("hidden")) $("qr-img").src=`https://api.qrserver.com/v1/create-qr-code/?size=144x144&data=${encodeURIComponent(location.href.split("?")[0])}`;
+};
+window.copyInvite = ()=>{ navigator.clipboard.writeText(location.href.split("?")[0]); toast("Link copiado"); };
+window.copyAdminLink = ()=>{ const u=new URL(location.href.split("?")[0]); u.searchParams.set("admin","1"); navigator.clipboard.writeText(u.toString()); toast("Link admin copiado"); };
+
+function chime(){
+  try{
+    const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();
+    o.frequency.setValueAtTime(620,c.currentTime); o.frequency.exponentialRampToValueAtTime(920,c.currentTime+.15);
+    g.gain.setValueAtTime(.15,c.currentTime); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.35);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+.35);
+  }catch{}
+}
+
+function setWa(g){
+  const r = g.ref ? ` (Ref: ${g.ref})` : "";
+  $("wa-link").href = `https://wa.me/${CFG.WA}?text=${encodeURIComponent(`Hola, soy *${g.name}*, voy al fútbol (${g.time}) y esta es mi referencia del Pago Móvil (*$${g.amount||1}*)${r} para la paca de refrescos ⚽🥤`)}`;
+}
+
+function resetAskButtons(){
+  noClicks = 0;
+  const yes = $("btn-claro"), no = $("btn-niloco");
+  yes.style.padding = "13px 16px";
+  yes.style.fontSize = "1rem";
+  yes.style.width = "100%";
+  yes.style.minHeight = "48px";
+  no.classList.remove("hidden");
+  no.style.padding = "8px 14px";
+  no.style.fontSize = ".85rem";
+  no.style.opacity = "1";
+  no.textContent = frasesNo[0];
+  $("ask-hint").textContent = "Sin refresco no hay recuperación después de correr ⚽";
+}
+
+function showAsk(g){
+  pendingGuest = g;
+  resetAskButtons();
+  $("v-form").classList.add("hidden");
+  $("v-pay").classList.add("hidden");
+  $("v-ask").classList.remove("hidden");
+}
+
+window.rejectDrink = ()=>{
+  noClicks++;
+  const yes = $("btn-claro"), no = $("btn-niloco");
+  const growPad = 13 + noClicks * 9;
+  const growFont = Math.min(2.2, 1 + noClicks * 0.22);
+  const growMinH = 48 + noClicks * 24;
+
+  yes.style.padding = `${growPad}px 18px`;
+  yes.style.fontSize = `${growFont}rem`;
+  yes.style.minHeight = `${growMinH}px`;
+
+  if(noClicks >= 6){
+    no.classList.add("hidden");
+    $("ask-hint").textContent = "¡Ya no hay escapatoria! Dale a Claro 🥤";
+    return;
+  }
+
+  no.textContent = frasesNo[Math.min(noClicks, frasesNo.length - 1)];
+  no.style.fontSize = `${Math.max(0.55, 0.85 - noClicks * 0.06)}rem`;
+  no.style.padding = `${Math.max(3, 8 - noClicks)}px ${Math.max(6, 14 - noClicks * 2)}px`;
+  no.style.opacity = `${Math.max(0.25, 1 - noClicks * 0.14)}`;
+};
+
+window.acceptDrink = async ()=>{
+  if(!pendingGuest) return;
+  let id = Date.now().toString();
+  if(!localMode) id = (await push(ref(db,"guests"),pendingGuest)).key;
+  else writeLocal([...readLocal(),{id,...pendingGuest}]);
+  const saved = {id,...pendingGuest};
+  pendingGuest = null;
+  $("v-ask").classList.add("hidden");
+  showPay(saved);
+};
+
+function showPay(g){
+  me = g; localStorage.setItem("me",JSON.stringify(g));
+  $("d-name").textContent = g.name;
+  $("inp-ref").value = g.ref||"";
+  $("ref-cnt").textContent = `${(g.ref||"").length}/10`;
+  setWa(g);
+  $("v-form").classList.add("hidden");
+  $("v-ask").classList.add("hidden");
+  $("v-pay").classList.remove("hidden");
+}
+
+$("f-reg").onsubmit = e=>{
+  e.preventDefault();
+  const name = cleanName($("inp-name").value); if(name.length<2) return;
+  const cur = localMode ? readLocal() : guests;
+  if(cur.some(x=>x.name.toLowerCase()===name.toLowerCase()) && !confirm(`"${name}" ya está anotado. ¿Anotarlo igual?`)) return;
+  const item = { name, amount:CFG.PRICE, ref:"", note:"", paid:false, time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}) };
+  showAsk(item);
+};
+
+window.onRef = async ()=>{
+  if(!me) return;
+  const val = $("inp-ref").value.trim();
+  $("ref-cnt").textContent = `${val.length}/10`;
+  me.ref = val; localStorage.setItem("me",JSON.stringify(me)); setWa(me);
+  if(!localMode) await update(ref(db,`guests/${me.id}`),{ref:val});
+  else writeLocal(readLocal().map(x=>x.id===me.id?{...x,ref:val}:x));
+};
+
+window.markSent = ()=>{ $("wa-sent").classList.remove("hidden"); };
+
+window.resetReg = ()=>{
+  localStorage.removeItem("me"); me=null; pendingGuest=null; $("inp-name").value=""; $("wa-sent").classList.add("hidden");
+  $("v-pay").classList.add("hidden"); $("v-ask").classList.add("hidden"); $("v-form").classList.remove("hidden");
+};
+
+window.copyEl = id=>{ navigator.clipboard.writeText($(id).textContent); toast("Copiado"); };
+window.copyAll = ()=>{ navigator.clipboard.writeText(`${CFG.BANK}\nTel: ${CFG.TEL}\nCI: ${CFG.CI}\nMonto: $${me?.amount||1}`); toast("Pago Móvil copiado"); };
+
+window.openAdm = ()=>{
+  if(localStorage.getItem("adm")!=="1"){
+    if(prompt("Clave:")!==CFG.KEY) return alert("Clave incorrecta");
+    localStorage.setItem("adm","1");
+  }
+  if("Notification" in window && Notification.permission==="default") Notification.requestPermission();
+  $("v-form").classList.add("hidden"); $("v-ask").classList.add("hidden"); $("v-pay").classList.add("hidden"); $("adm-pill").classList.add("hidden"); $("v-adm").classList.remove("hidden");
+  listen();
+};
+
+window.exitAdm = ()=>{
+  $("v-adm").classList.add("hidden"); $("adm-pill").classList.remove("hidden");
+  if(pendingGuest) showAsk(pendingGuest);
+  else me ? showPay(me) : $("v-form").classList.remove("hidden");
+};
+
+window.lockAdm = ()=>{
+  localStorage.removeItem("adm");
+  history.replaceState({},document.title,location.pathname);
+  exitAdm(); toast("Sesión bloqueada");
+};
+
+function listen(){
+  if(localMode) return sync(readLocal());
+  if(bound) return; bound=true;
+  onValue(ref(db,"guests"),s=>sync(Object.entries(s.val()||{}).map(([id,v])=>({id,...v}))));
+}
+
+function sync(list){
+  if(prevLen!==-1 && list.length>prevLen){
+    const last=list[list.length-1]; chime(); toast(`⚽ ${last.name} se anotó`);
+    if("Notification" in window && Notification.permission==="granted") new Notification("Nuevo jugador",{body:last.name});
+  }
+  prevLen=list.length; guests=list;
+  const paid=list.filter(x=>x.paid).reduce((a,b)=>a+(+b.amount||1),0);
+  const pend=list.filter(x=>!x.paid).reduce((a,b)=>a+(+b.amount||1),0);
+  const pPct=list.length ? Math.round((list.filter(x=>x.paid).length/list.length)*100) : 0;
+  $("s-tot").textContent=list.length;
+  $("s-paid").textContent=`$${paid}`;
+  $("s-pend").textContent=`$${pend}`;
+  $("s-pct").textContent=`${pPct}%`;
+  $("s-packs").textContent=(paid/CFG.PACK_PRICE).toFixed(1);
+  $("s-goal").textContent=`$${goal}`;
+  const pct=Math.min(100,Math.round((paid/goal)*100));
+  $("p-lbl").textContent=pct>=100 ? "🏆 Meta cumplida" : `${pct}%`;
+  $("p-amt").textContent=`$${paid} / $${goal}`;
+  $("p-fill").style.width=`${pct}%`;
+  $("upd-lbl").textContent=`Act. ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`;
+  if($("v-adm") && !$("v-adm").classList.contains("hidden")) document.title=`(${list.length}) Monitor Fútbol`;
+  render();
+}
+
+window.setF = (f,btn)=>{ filter=f; document.querySelectorAll(".fbtn").forEach(b=>b.classList.remove("on")); btn.classList.add("on"); render(); };
+
+window.render = ()=>{
+  const q=$("inp-q").value.toLowerCase();
+  const sort=$("sel-sort").value;
+  let rows=guests.filter(g=>{
+    const m=g.name.toLowerCase().includes(q)||(g.ref||"").toLowerCase().includes(q)||(g.note||"").toLowerCase().includes(q);
+    return m && (filter==="all" || (filter==="paid"?g.paid:!g.paid));
+  });
+  if(sort==="az") rows=[...rows].sort((a,b)=>a.name.localeCompare(b.name));
+  if(sort==="pend") rows=[...rows].sort((a,b)=>Number(a.paid)-Number(b.paid));
+
+  $("g-list").innerHTML = rows.map(g=>`
+    <li class="item ${g.paid?"ok":""}">
+      <div>
+        <strong>${g.name}</strong>
+        <span class="badge">$${g.amount||1}</span>
+        ${g.ref?`<span class="badge" title="Copiar ref" onclick="copyTxt('${g.ref}')">Ref:${g.ref}</span>`:""}
+        ${g.note?`<span class="badge">📝 ${g.note}</span>`:""}
+        <div class="lbl">${g.time} • ${g.paid?"✅ Pagó":"⏳ Pendiente"}</div>
+      </div>
+      <div class="acts">
+        <button class="sbtn pri" type="button" onclick="tog('${g.id}',${!g.paid})">${g.paid?"Quitar":"Pagó"}</button>
+        <button class="sbtn" type="button" style="background:#fde047;color:#422006" onclick="editG('${g.id}')">✏️</button>
+        <button class="sbtn" type="button" style="background:#e0e7ff;color:#1e3a8a" onclick="noteG('${g.id}')">📝</button>
+        <button class="sbtn" type="button" style="background:#fecaca;color:#991b1b" onclick="delG('${g.id}')">✕</button>
+      </div>
+    </li>`).join("") || `<div class="sub" style="text-align:center;padding:18px">Sin resultados</div>`;
+};
+
+window.copyTxt = v=>{ navigator.clipboard.writeText(v); toast("Copiado"); };
+
+async function patchGuest(id,obj){
+  if(!localMode) await update(ref(db,`guests/${id}`),obj);
+  else writeLocal(readLocal().map(x=>x.id===id?{...x,...obj}:x));
+}
+
+window.tog = (id,paid)=>patchGuest(id,{paid});
+
+window.editG = async id=>{
+  const cur=guests.find(x=>x.id===id); if(!cur) return;
+  const name=cleanName(prompt("Nombre:",cur.name)||""); if(name.length<2) return;
+  const amt=+prompt("Monto ($):",cur.amount||1);
+  await patchGuest(id,{name,amount:amt>0?amt:1});
+};
+
+window.noteG = async id=>{
+  const cur=guests.find(x=>x.id===id); if(!cur) return;
+  const note=(prompt("Nota rápida:",cur.note||"")||"").trim();
+  await patchGuest(id,{note}); toast("Nota guardada");
+};
+
+window.delG = async id=>{
+  if(!confirm("¿Eliminar este jugador?")) return;
+  if(!localMode) await remove(ref(db,`guests/${id}`));
+  else writeLocal(readLocal().filter(x=>x.id!==id));
+};
+
+window.markAll = async paid=>{
+  if(!guests.length || !confirm(`¿Marcar todos como ${paid?"PAGADOS":"PENDIENTES"}?`)) return;
+  if(!localMode){
+    const up={}; guests.forEach(g=>up[`guests/${g.id}/paid`]=paid);
+    await update(ref(db),up);
+  } else writeLocal(readLocal().map(x=>({...x,paid})));
+  toast("Lista actualizada");
+};
+
+window.addManual = async ()=>{
+  const name=cleanName(prompt("Nombre:")||""); if(name.length<2) return;
+  const paid=confirm("¿Ya pagó?");
+  const item={name,amount:CFG.PRICE,ref:"Manual",note:"",paid,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
+  if(!localMode) await push(ref(db,"guests"),item);
+  else writeLocal([...readLocal(),{id:Date.now().toString(),...item}]);
+};
+
+window.setGoal = ()=>{ const v=+prompt("Meta ($):",goal); if(v>0){ goal=v; localStorage.setItem("goal",goal); sync(guests); } };
+
+window.makeTeams = ()=>{
+  if(guests.length<2) return alert("Faltan jugadores");
+  const arr=[...guests.map(x=>x.name)].sort(()=>Math.random()-.5);
+  const mid=Math.ceil(arr.length/2), a=arr.slice(0,mid), b=arr.slice(mid);
+  $("parity-badge").textContent = arr.length%2===0 ? "Parejos" : "Impar";
+  $("ta").innerHTML=a.map((x,i)=>`<li>${x}${i===0?" <b>(C)</b>":""}</li>`).join("");
+  $("tb").innerHTML=b.map((x,i)=>`<li>${x}${i===0?" <b>(C)</b>":""}</li>`).join("");
+  teamsBox.classList.remove("hidden");
+  teamsTxt=`⚽ *Equipos:*\n🟢 *A:*\n${a.map((x,i)=>`- ${x}${i===0?" (C)":""}`).join("\n")}\n🔵 *B:*\n${b.map((x,i)=>`- ${x}${i===0?" (C)":""}`).join("\n")}`;
+};
+
+window.copyTeams = ()=>{ navigator.clipboard.writeText(teamsTxt); toast("Equipos copiados"); };
+window.copyDebtors = ()=>{ navigator.clipboard.writeText("⏳ *Faltan por pagar ($1):*\n"+guests.filter(g=>!g.paid).map(g=>`- ${g.name}`).join("\n")); toast("Pendientes copiados"); };
+window.copyPaid = ()=>{ navigator.clipboard.writeText("✅ *Ya pagaron ($1):*\n"+guests.filter(g=>g.paid).map(g=>`- ${g.name}`).join("\n")); toast("Pagados copiados"); };
+window.copySum = ()=>{ navigator.clipboard.writeText("⚽ *Fútbol y Refresco ($1):*\n\n"+guests.map(g=>`${g.paid?"✅":"⏳"} ${g.name}`).join("\n")); toast("Resumen copiado"); };
+
+window.exportCSV = ()=>{
+  const csv="Nombre,Monto,Referencia,Nota,Estado,Hora\n"+guests.map(g=>`"${g.name}",$${g.amount||1},"${g.ref||""}","${g.note||""}","${g.paid?"Pagado":"Pendiente"}","${g.time}"`).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="futbol.csv"; a.click();
+};
+
+window.exportJSON = ()=>{
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(guests,null,2)],{type:"application/json"})); a.download="futbol_respaldo.json"; a.click();
+};
+
+window.wipeAll = async ()=>{
+  if(!confirm("¿Vaciar toda la lista?")||!confirm("¿Seguro?")) return;
+  if(!localMode) await set(ref(db,"guests"),null);
+  else writeLocal([]);
+};
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="/" && !$("v-adm").classList.contains("hidden") && document.activeElement!==$("inp-q")){ e.preventDefault(); $("inp-q").focus(); }
+  if(e.key==="Escape"){ teamsBox.classList.add("hidden"); if($("inp-q").value){ $("inp-q").value=""; render(); } }
+});
+
+const savedMe = localStorage.getItem("me");
+if(savedMe) me = JSON.parse(savedMe);
+if(location.search.includes("admin=1") || localStorage.getItem("adm")==="1"){ localStorage.setItem("adm","1"); openAdm(); }
+else if(me) showPay(me);
+</script>
+</body>
+</html>
